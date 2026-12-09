@@ -1131,7 +1131,7 @@
 
       <div class="c-card glass reveal reveal-d1">
         <h3>Send a project brief</h3>
-        <p>Fill this in and tap the button — it opens WhatsApp with your message ready to send. Nothing is stored or sent anywhere else.</p>
+        <p>Fill this in and tap the button — it opens WhatsApp with your message ready to send, and a copy is also emailed to Rifat so no enquiry is lost.</p>
         <form class="c-form" id="briefForm">
           <div class="f-row">
             <label class="f">Your name
@@ -1155,7 +1155,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
             Send via WhatsApp
           </button>
-          <p class="form-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>This form has no server behind it — it simply prepares a WhatsApp message for you. Your text never leaves your device until you press send in WhatsApp.</span></p>
+          <p class="form-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>The button opens WhatsApp with your message ready to send — and a copy of your brief is emailed to Rifat at the same time, so your enquiry reaches him even if you don't press send in WhatsApp.</span></p>
         </form>
       </div>
     </div>
@@ -1773,6 +1773,21 @@ $("#briefForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var name = $("#fName").value.trim(), svc = $("#fService").value, msg = $("#fMsg").value.trim();
   if (!name || !msg) return;
+  /* Email copy of the brief — fired in the background via FormSubmit.
+     Best-effort only: any failure is silently ignored and must never
+     block, delay or break the WhatsApp opening below. */
+  try {
+    fetch("https://formsubmit.co/ajax/rh2654115@gmail.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        service: svc,
+        message: msg,
+        _subject: "New project brief from " + name + " — portfolio site"
+      })
+    }).catch(function () {});
+  } catch (err) { /* ignore — WhatsApp still opens */ }
   var text = "Hi Rifat! My name is " + name + ".\nService needed: " + svc + "\n\nProject details:\n" + msg;
   window.open(waLink(text), "_blank", "noopener");
 });
