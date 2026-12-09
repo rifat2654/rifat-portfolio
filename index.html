@@ -202,7 +202,7 @@
   .hero-content{position:relative;z-index:5;width:100%}
   .hero-copy{max-width:660px}
   .avail{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:#a9d9bf;
-    border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 15px;border-radius:999px;margin-top:24px;margin-bottom:0}
+    border:1px solid var(--line);background:rgba(255,255,255,.03);padding:8px 15px;border-radius:999px;margin:0}
   .avail .dot{width:8px;height:8px;border-radius:50%;background:#4cc38a;box-shadow:0 0 0 0 rgba(76,195,138,.45);animation:ping 2.4s ease-out infinite}
   @keyframes ping{0%{box-shadow:0 0 0 0 rgba(76,195,138,.4)}80%,100%{box-shadow:0 0 0 8px rgba(76,195,138,0)}}
   .hero-hi{font-size:17px;font-weight:600;color:var(--muted);margin-bottom:12px}
@@ -541,7 +541,10 @@
     .hero-copy{margin:0 auto;text-align:center}
     .hero-sub{margin-left:auto;margin-right:auto}
     .hero-cta,.hero-tags,.type-row{justify-content:center}
-    .avail{margin-top:18px;margin-bottom:0}
+    /* Stacked hero: the pill sits in normal flow at the very top of
+       the hero, above the intro copy — the scene (and its DEVELOPER
+       word) only starts below the copy, so it stays clear of it. */
+    .hero>.avail{order:0;align-self:flex-start;margin:0 20px 18px}
     .hero-scene{position:relative;inset:auto;order:2;width:100%;height:56svh;min-height:400px;flex:none;margin-top:8px}
     /* The word rides at the very top of the stage and the figure is
        a touch smaller (84% of the stage height, bottom-aligned), so
@@ -578,6 +581,12 @@
     .hero-copy::before{content:"";position:absolute;inset:-58px -96px -34px -72px;z-index:-1;pointer-events:none;
       background:radial-gradient(ellipse 74% 64% at 34% 38%,rgba(4,4,6,.92) 0%,rgba(4,4,6,.66) 52%,rgba(4,4,6,0) 78%)}
     .avail{background:rgba(10,10,13,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    /* The availability pill leaves the intro stack and takes its own
+       spot in the empty band at the hero's top-left: pinned just below
+       the navbar, aligned with the content wrap's left edge, above the
+       DEVELOPER word's band (the word starts at top:7% of the scene),
+       clear of the name, the copy shade and the portrait. */
+    .hero>.avail{position:absolute;top:16px;left:max(20px,calc((100vw - 1180px)/2 + 20px));z-index:6}
   }
   @media (max-width:1024px){
     /* Nav collapses into the burger panel; logo + Hire Me stay visible */
@@ -712,11 +721,11 @@
    </div>
   </div>
   <canvas id="burst" aria-hidden="true"></canvas>
+  <span class="avail"><span class="dot"></span>Available for new projects</span>
   <div class="wrap hero-content">
     <div class="hero-copy">
       <p class="hero-hi">Hi, I&rsquo;m</p>
       <h1 class="hero-name"><span class="line">Rifat</span><span class="line grad-text">Hasan</span></h1>
-      <span class="avail"><span class="dot"></span>Available for new projects</span>
       <div class="type-row" aria-label="Professional roles">
         <span class="static">I&rsquo;m a</span>
         <span><span id="typed">Digital Marketer</span><span class="caret" aria-hidden="true"></span></span>
