@@ -14,7 +14,7 @@ var SITE = {
   whatsapp: "8801580903948",                     /* WhatsApp number, digits only */
   email: "rh2654115@gmail.com",                   /* ← your real email */
   socials: [
-    { name: "Facebook",  url: "#", icon: "facebook" },
+    { name: "Facebook",  url: "https://www.facebook.com/rifat.hasan.870909", icon: "facebook" },
     { name: "Instagram", url: "#", icon: "instagram" },
     { name: "LinkedIn",  url: "#", icon: "linkedin" },
     { name: "YouTube",   url: "#", icon: "youtube" },
