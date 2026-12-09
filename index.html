@@ -1199,8 +1199,9 @@
                     Point either at another image file or direct link.
    • whatsapp     : digits only, with country code (880 = Bangladesh).
    • email        : your real email address.
-   • socials      : paste your real profile URLs ("" hides nothing —
-                    a "#" link simply stays a placeholder).
+   • socials      : paste your real profile URLs — only socials with a
+                    real URL are shown; a "#" or empty URL hides that
+                    icon until a real link is pasted in.
    • skills       : set YOUR real skill levels (0–100).
    • projects     : Rifat's three real, live products (Onno AI,
                     ClickGrow, Tempora) with their live Telegram links.
@@ -1256,9 +1257,17 @@ $$("[data-price]").forEach(function (el) { el.textContent = SITE.prices[el.getAt
 $$("[data-delivery]").forEach(function (el) { el.textContent = SITE.delivery[el.getAttribute("data-delivery")] || el.textContent; });
 $("#year").textContent = new Date().getFullYear();
 
-/* socials */
-$("#socials").innerHTML = SITE.socials.map(function (s) {
-  return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.name + ' (placeholder link — set your URL in SITE CONFIG)">' + (ICONS[s.icon] || "") + "</a>";
+/* socials — only entries with a real URL are rendered. A "#" or empty
+   URL stays in the config but its icon is not shown; the icon appears
+   automatically as soon as a real URL is pasted in. The accessibility
+   label carries the placeholder note only for an actual placeholder. */
+$("#socials").innerHTML = SITE.socials.filter(function (s) {
+  var u = (s.url || "").trim();
+  return u !== "" && u !== "#";
+}).map(function (s) {
+  var u = (s.url || "").trim();
+  var placeholder = u === "" || u === "#";
+  return '<a href="' + s.url + '" target="_blank" rel="noopener" aria-label="' + s.name + (placeholder ? ' (placeholder link — set your URL in SITE CONFIG)' : "") + '">' + (ICONS[s.icon] || "") + "</a>";
 }).join("");
 
 /* skills */
@@ -1279,15 +1288,26 @@ $("#projGrid").innerHTML = SITE.projects.map(function (p, i) {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div></article>';
 }).join("");
 
-/* testimonials */
-$("#carTrack").innerHTML = SITE.testimonials.map(function (t) {
+/* testimonials — only REAL reviews are rendered. An entry counts as a
+   sample when its name is "Sample Client Name" or its text contains
+   "Sample placeholder"; samples stay in the config but are never shown.
+   When no real review exists yet, the whole Testimonials section is
+   hidden — it comes back automatically as soon as a real review is
+   added to the config. */
+var REAL_TESTIMONIALS = SITE.testimonials.filter(function (t) {
+  return t.name !== "Sample Client Name" && (t.text || "").indexOf("Sample placeholder") === -1;
+});
+if (!REAL_TESTIMONIALS.length) {
+  var tstSection = $("#testimonials");
+  if (tstSection) tstSection.style.display = "none";
+}
+$("#carTrack").innerHTML = REAL_TESTIMONIALS.map(function (t) {
   var stars = ""; for (var i = 0; i < t.stars; i++) stars += "★";
   return '<div class="tst"><div class="stars" aria-label="' + t.stars + ' out of 5 stars">' + stars + '</div>' +
     '<blockquote>&ldquo;' + t.text + '&rdquo;</blockquote>' +
-    '<div class="who"><b>' + t.name + '</b><span>' + t.role + '</span></div>' +
-    '<span class="sample-flag">Sample placeholder</span></div>';
+    '<div class="who"><b>' + t.name + '</b><span>' + t.role + '</span></div></div>';
 }).join("");
-$("#carDots").innerHTML = SITE.testimonials.map(function (_, i) {
+$("#carDots").innerHTML = REAL_TESTIMONIALS.map(function (_, i) {
   return '<button type="button" role="tab" aria-label="Show testimonial ' + (i + 1) + '"' + (i === 0 ? ' class="active"' : "") + ' data-slide="' + i + '"></button>';
 }).join("");
 
@@ -1676,7 +1696,7 @@ $$(".filters button").forEach(function (btn) {
    On reduced-motion or low-power devices the rotation is dropped and
    the carousel falls back to a flat, dimmed-neighbour slide. */
 (function () {
-  var track = $("#carTrack"), dots = $$("#carDots button"), total = SITE.testimonials.length, idx = 0, auto;
+  var track = $("#carTrack"), dots = $$("#carDots button"), total = REAL_TESTIMONIALS.length, idx = 0, auto;
   var slides = $$("#carTrack .tst");
   if (!slides.length) return;
   if (reducedMotion) slides.forEach(function (s) { s.style.flexBasis = "100%"; });
